@@ -156,7 +156,7 @@ pip install pandas numpy matplotlib seaborn
 ```
 MIT License
 
-Copyright (c) 2026 <your Brian John>
+Copyright (c) 2026 Brian John
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
