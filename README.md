@@ -6,40 +6,61 @@ A Python script that cleans Kobe Bryant's game-by-game career data and renders a
 
 ## Dataset
 
-- **Source:** [NBA Dataset on Kaggle](https://www.kaggle.com/datasets/salikhussaini49/nba-dataset) by Salik Hussaini
+- **Name:** NBA Legends Dataset
+- **Source:** [NBA Dataset on Kaggle](https://www.kaggle.com/datasets/salikhussaini49/nba-dataset) (Kaggle user `salikhussaini49`)
 - **File used:** `kobebryant.csv` (one row per game, 1996 to 2016)
+- **About the dataset:** A collection of game-by-game career logs for several of the NBA's most iconic players. This project uses only the Kobe Bryant file, but the other players' files appear to share the same structure, so the script can be adapted to them.
 - **Credit:** All data belongs to its original author and underlying sources. Check the Kaggle page for the license and terms of use before redistributing.
 
 ### Columns
 
-| Column | Description |
-|---|---|
-| `season` | Career season number (1 to 20), not the calendar year |
-| `date` | Game date (`MM/DD/YYYY`) |
-| `age` | Player age at the time of the game |
-| `team_played` | Team the player played for |
-| `game_type` | `season` (regular season) or `playoff` |
-| `venue` | `home` or `away` |
-| `opponent` | Opposing team |
-| `win_lose` | `w` or `l` |
-| `point_difference` | Final score margin |
-| `game_started` | Whether he started the game |
-| `minutes_played` | Minutes played, in `mm:ss` format |
-| `fieldgoal`, `fieldgoal_attempts`, `fieldgoal_percent` | Field goals made, attempted and percentage |
-| `3pointers`, `3pointers_attempts`, `3pointers_percent` | Three-pointers made, attempted and percentage |
-| `freethrows`, `freethrows_attempt`, `freethrow_percent` | Free throws made, attempted and percentage |
-| `offensive_rebounds`, `defensive_rebounds`, `total_rebounds` | Rebounds |
-| `assists`, `steals`, `blocks`, `turnovers`, `personal_fouls` | Other box score stats |
-| `points` | Points scored |
+| # | Column | Description |
+|---|---|---|
+| 1 | `season` | Season the game took place in (stored as a career season index, 1 to 20) |
+| 2 | `date` | Date of the game (`MM/DD/YYYY`) |
+| 3 | `age` | Kobe's age at the time of the game |
+| 4 | `team_played` | Team Kobe played for in the game |
+| 5 | `game_type` | Type of game (`season` for regular season, `playoff`) |
+| 6 | `venue` | Where the game was played (`home` or `away` in this file) |
+| 7 | `opponent` | Opposing team |
+| 8 | `win_lose` | Whether Kobe's team won (`w`) or lost (`l`) |
+| 9 | `point_difference` | Point margin between Kobe's team and the opponent |
+| 10 | `game_started` | Whether Kobe started or came off the bench |
+| 11 | `minutes_played` | Minutes played (`mm:ss`) |
+| 12 | `fieldgoal` | Field goals made |
+| 13 | `fieldgoal_attempts` | Field goal attempts |
+| 14 | `fieldgoal_percent` | Field goal percentage |
+| 15 | `3pointers` | Three-pointers made |
+| 16 | `3pointers_attempts` | Three-point attempts |
+| 17 | `3pointers_percent` | Three-point percentage |
+| 18 | `freethrows` | Free throws made |
+| 19 | `freethrows_attempt` | Free throw attempts |
+| 20 | `freethrow_percent` | Free throw percentage |
+| 21 | `offensive_rebounds` | Offensive rebounds |
+| 22 | `defensive_rebounds` | Defensive rebounds |
+| 23 | `total_rebounds` | Total rebounds |
+| 24 | `assists` | Assists |
+| 25 | `steals` | Steals |
+| 26 | `blocks` | Blocks |
+| 27 | `turnovers` | Turnovers |
+| 28 | `personal_fouls` | Personal fouls |
+| 29 | `points` | Points scored |
+
+### Data quirks handled by the script
+
+- Missing values are stored as the string `"Null"` (for example, games where Kobe did not play have every stat set to `Null`).
+- Percentage cells are blank when there were no attempts.
+- `minutes_played` is stored as text in `mm:ss` format.
+- In this file, `season` counts career seasons (1 to 20) rather than calendar years, and `venue` holds `home`/`away` rather than an arena name.
 
 ## What the Script Does
 
 ### 1. Load and clean
 - Reads the CSV with an auto-detected delimiter (`sep=None`).
-- Converts the strings `"Null"`, `"null"` and blank cells to `NaN`.
+- Converts `"Null"`, `"null"` and blank cells to `NaN`.
 - Parses `date` into a datetime and converts `minutes_played` from `mm:ss` to decimal minutes.
 - Coerces numeric columns and normalizes the text columns (`win_lose`, `game_type`, `venue`) to lowercase.
-- Builds a `played` DataFrame that drops games with no minutes recorded (for example, games he did not play), so they don't distort per-game averages.
+- Builds a `played` DataFrame that drops games with no minutes recorded, so games he did not play don't distort per-game averages.
 
 ### 2. Season-level aggregates
 - Computes per-game averages for points, rebounds, assists, steals, blocks, turnovers and minutes.
@@ -76,7 +97,7 @@ pip install pandas numpy matplotlib seaborn
 
 ## Usage
 
-1. Download the dataset from the Kaggle link above and save it as `kobebryant.csv`.
+1. Download the dataset from the Kaggle link above and locate `kobebryant.csv`.
 2. Update the file path in the script:
    ```python
    path = r"C:\Users\brian\Downloads\kobebryant.csv"
@@ -107,13 +128,15 @@ pip install pandas numpy matplotlib seaborn
 - **Small samples:** Seasons 18 and 19 and opponents with few games (for example, Vancouver) produce noisy averages.
 - **Playoffs included:** Season averages combine regular-season and playoff games, so they will not exactly match official regular-season PPG.
 - **Era effects:** Opponent comparisons are confounded by when teams existed. Early-career games reflect a smaller role, not necessarily a stronger defense.
-- **`season` is an index:** It counts career seasons (1 to 20), not calendar years.
+- **Season index:** `season` is a career-season counter (1 to 20) in this file, not a calendar year.
+- **Single player:** The analysis covers only Kobe Bryant, so it makes no direct comparison with other players in the dataset.
 - **Correlation is not causation:** For example, the negative link between three-point attempts and point difference likely reflects trailing teams shooting more threes.
 
 ## Possible Extensions
 
 - Separate regular-season and playoff analysis.
 - Table of career highs and top-10 scoring games.
+- Compare Kobe with other players from the same Kaggle dataset.
 - Interactive version with Plotly.
 - Advanced metrics such as true shooting % and usage rate.
 
@@ -121,12 +144,37 @@ pip install pandas numpy matplotlib seaborn
 
 ```
 .
-├── kobebryant.csv        # dataset (downloaded from Kaggle)
-├── kobebryant.py     # analysis and visualization script
+├── kobebryant.csv        # dataset file (downloaded from Kaggle)
+├── kobe_dashboard.py     # analysis and visualization script
 └── README.md
 ```
 
 ## License
 
-Code: add your preferred license (for example, MIT).
-Data: subject to the license on the original Kaggle dataset.
+**Code:** Released under the [MIT License](https://opensource.org/licenses/MIT).
+
+```
+MIT License
+
+Copyright (c) 2026 <your Brian John>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+**Data:** Not covered by this license. The dataset is subject to the license and terms on the original [Kaggle dataset page](https://www.kaggle.com/datasets/salikhussaini49/nba-dataset).
